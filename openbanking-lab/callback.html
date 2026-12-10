@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autorizacion completada — openbanking-lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<h1 id="head">Completando…</h1>
+<p class="updated">openbanking-lab</p>
+
+<div id="body">
+  <p>Reenviando el codigo de autorizacion a la aplicacion local.</p>
+</div>
+
+<footer>
+Esta pagina solo reenvia el resultado de la autorizacion al equipo del operador.
+No almacena nada ni lo envia a ningun servidor.
+</footer>
+
+</main>
+
+<script>
+// Production requires an HTTPS redirect URL, but the CLI listens on localhost.
+// A top-level navigation from HTTPS to http://localhost is allowed, because
+// localhost counts as a trustworthy origin, so the handoff stays automatic.
+(function () {
+  var PORT = new URLSearchParams(location.search).get("port") || "8123";
+  var local = "http://localhost:" + PORT + "/callback" + location.search;
+  var head = document.getElementById("head");
+  var body = document.getElementById("body");
+
+  var params = new URLSearchParams(location.search);
+  var error = params.get("error");
+  var code = params.get("code");
+
+  if (error) {
+    head.textContent = "Autorizacion cancelada";
+    body.innerHTML = "<p>El banco devolvio: <strong></strong></p>";
+    body.querySelector("strong").textContent = error;
+    return;
+  }
+
+  if (!code) {
+    head.textContent = "Nada que hacer";
+    body.textContent = "Esta pagina solo funciona como destino de una autorizacion.";
+    return;
+  }
+
+  // If the local listener is down the navigation fails and we stay here, so
+  // show the code as a manual fallback before attempting the handoff.
+  head.textContent = "Autorizacion completada";
+  body.innerHTML =
+    "<p>Reenviando a la aplicacion local…</p>" +
+    "<p>Si no ocurre nada, copia este codigo y pegalo en la terminal:</p>" +
+    "<p><code id='code'></code></p>";
+  document.getElementById("code").textContent = code;
+
+  location.replace(local);
+})();
+</script>
+</body>
+</html>
